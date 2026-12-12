@@ -39,3 +39,9 @@ Run tests:
 ```sh
 npm test
 ```
+
+Update the last 35 days of existing data files from Frankfurter API:
+
+```sh
+npm start
+```
