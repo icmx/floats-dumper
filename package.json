@@ -1,5 +1,12 @@
 {
   "name": "floats-dumper",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "~7.0.2"
+  }
 }
