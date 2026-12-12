@@ -1,6 +1,6 @@
-import { open, readFile } from 'node:fs/promises';
+import { open, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parseTicks, type Tick } from './ticks.ts';
+import { formatTicks, parseTicks, type Tick } from './ticks.ts';
 
 /**
  * Size in bytes of `{code}.csv` tail to read.
@@ -81,4 +81,41 @@ export const readTail = async (
   } finally {
     await file.close();
   }
+};
+
+/**
+ * Writes last Ticks of a currency to `{code}.csv` from tail offset and to
+ * `{code}.latest.csv` in a directory.
+ *
+ * `{code}.csv` is written first: when writing stops between files, a date
+ * gets repeated and reading fails, instead of a date silently missing.
+ *
+ * @throws When there are less than two Ticks
+ * @throws When Ticks are not valid
+ * @throws When `{code}.csv` is missing
+ */
+export const writeTail = async (
+  dir: string,
+  code: string,
+  tail: Tail,
+): Promise<void> => {
+  if (tail.ticks.length < 2) {
+    throw new Error('Missing csv ticks');
+  }
+
+  const csvTail = formatTicks(tail.ticks.slice(0, -1));
+  const latestCsv = formatTicks(tail.ticks.slice(-1));
+
+  parseTicks(csvTail + latestCsv);
+
+  const file = await open(getCsvPath(dir, code), 'r+');
+
+  try {
+    await file.truncate(tail.offset);
+    await file.write(csvTail, tail.offset);
+  } finally {
+    await file.close();
+  }
+
+  await writeFile(getLatestCsvPath(dir, code), latestCsv);
 };
