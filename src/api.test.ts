@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { fetchRates, parseRates } from './api-frankfurter.ts';
+import { fetchRates, parseRates } from './api.ts';
 
 const item = (fields: object = {}): object => {
   return {
