@@ -1,4 +1,4 @@
-# floats-dumper
+# Floats Dumper
 
 > [!WARNING]
 > Work in progress: nothing below works yet, this README describes the intended design
@@ -22,4 +22,20 @@ Requirements:
 
 - Node.js 24+
 
-Commands will be added along with the code.
+Install dependencies:
+
+```sh
+npm install
+```
+
+Check types:
+
+```sh
+npm run typecheck
+```
+
+Run tests:
+
+```sh
+npm test
+```
