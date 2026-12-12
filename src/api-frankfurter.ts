@@ -19,6 +19,7 @@ const QUOTE_CODES: string[] = CODES.filter((code) => code !== PIVOT_CODE);
  * @throws When rates are not an array
  * @throws When base is not pivot code
  * @throws When date or rate of a known code is not valid for a Tick
+ * @throws When dates of a known code are not in strictly ascending order
  *
  * @see {@link https://frankfurter.dev/|Frankfurter}
  */
@@ -50,6 +51,11 @@ export const parseRates = (data: unknown): Map<string, Tick[]> => {
     }
 
     const ticks = ticksByCode.get(quote) ?? [];
+    const prevDate = ticks.at(-1)?.[0] ?? '';
+
+    if (date <= prevDate) {
+      throw new Error(`Invalid order: "${date}" (${quote})`);
+    }
 
     ticks.push([date, rate]);
     ticksByCode.set(quote, ticks);

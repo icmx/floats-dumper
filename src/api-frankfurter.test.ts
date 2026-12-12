@@ -117,6 +117,29 @@ describe('parseRates', () => {
     }
   });
 
+  it('should throw for repeated or descending dates of a code', () => {
+    for (const data of [
+      [item({ date: '2026-12-01' }), item({ date: '2026-12-01' })],
+      [item({ date: '2026-12-02' }), item({ date: '2026-12-01' })],
+      [
+        item({ date: '2026-12-01' }),
+        item({ date: '2026-12-03' }),
+        item({ date: '2026-12-02' }),
+      ],
+      [
+        item({ date: '2026-12-02' }),
+        item({ date: '2026-12-01', quote: 'AOA' }),
+        item({ date: '2026-12-01' }),
+      ],
+    ]) {
+      assert.throws(
+        () => parseRates(data),
+        /Invalid order/,
+        JSON.stringify(data),
+      );
+    }
+  });
+
   it('should throw for invalid rates', () => {
     for (const rate of [0, -0, -1.08, 1e-7, 1e21, NaN, Infinity]) {
       assert.throws(
