@@ -3,7 +3,7 @@
  *
  * Unlike Floats, both values are kept as text, exactly as in CSV.
  */
-export type Tick = readonly [date: string, rate: string];
+export type Tick = [date: string, rate: string];
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
