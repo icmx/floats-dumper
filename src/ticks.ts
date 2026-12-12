@@ -34,6 +34,7 @@ const parseTick = (line: string): Tick => {
  *
  * @throws When text is empty or does not end with a newline
  * @throws When any line is not a valid Tick
+ * @throws When dates are not in strictly ascending order
  *
  * @see {@link https://github.com/icmx/floats/blob/develop/docs/SPECS.md#general-contract|Floats: Specs. General Contract}
  */
@@ -42,8 +43,20 @@ export const parseTicks = (text: string): Tick[] => {
     throw new Error('Missing newline at the end of text');
   }
 
-  return text
+  const ticks = text
     .slice(0, -1)
     .split('\n')
     .map((line) => parseTick(line));
+
+  let prevDate = '';
+
+  for (const [date] of ticks) {
+    if (date <= prevDate) {
+      throw new Error(`Invalid order: "${date}"`);
+    }
+
+    prevDate = date;
+  }
+
+  return ticks;
 };

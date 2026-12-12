@@ -19,6 +19,23 @@ describe('parseTicks', () => {
     ]);
   });
 
+  it('should allow missing days', () => {
+    assert.deepEqual(parseTicks('2026-12-01,1.08\n2026-12-05,1.09\n'), [
+      ['2026-12-01', '1.08'],
+      ['2026-12-05', '1.09'],
+    ]);
+  });
+
+  it('should throw for repeated or descending dates', () => {
+    for (const text of [
+      '2026-12-01,1.08\n2026-12-01,1.09\n',
+      '2026-12-02,1.08\n2026-12-01,1.09\n',
+      '2026-12-01,1.08\n2026-12-03,1.09\n2026-12-02,1.10\n',
+    ]) {
+      assert.throws(() => parseTicks(text), /Invalid order/, text);
+    }
+  });
+
   it('should throw for missing newline at the end', () => {
     assert.throws(() => parseTicks(''), /Missing newline/);
     assert.throws(() => parseTicks('2026-12-01,1.08'), /Missing newline/);
