@@ -144,3 +144,10 @@ export const CODES = [
  * Code of pivot currency. This currency is considered as base currency for cross-rate calculations.
  */
 export const PIVOT_CODE = 'EUR' satisfies (typeof CODES)[number];
+
+/**
+ * Codes of quote currencies: all codes except pivot code.
+ */
+export const QUOTE_CODES: string[] = CODES.filter(
+  (code) => code !== PIVOT_CODE,
+);

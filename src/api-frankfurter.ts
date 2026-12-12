@@ -1,4 +1,4 @@
-import { CODES, PIVOT_CODE } from './codes.ts';
+import { PIVOT_CODE, QUOTE_CODES } from './codes.ts';
 import { isValidDate, isValidRate, type Tick } from './ticks.ts';
 
 type Item = {
@@ -7,8 +7,6 @@ type Item = {
   quote: string;
   rate: number;
 };
-
-const QUOTE_CODES: string[] = CODES.filter((code) => code !== PIVOT_CODE);
 
 /**
  * Parses Ticks by currency code from Frankfurter API v2 rates in JSON.
