@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { parseRates } from './api-frankfurter.ts';
+import { afterEach, describe, it, mock } from 'node:test';
+import { fetchRates, parseRates } from './api-frankfurter.ts';
 
 const item = (fields: object = {}): object => {
   return {
@@ -147,6 +147,95 @@ describe('parseRates', () => {
         /Invalid rate/,
         String(rate),
       );
+    }
+  });
+});
+
+describe('fetchRates', () => {
+  const mockFetch = (results: (Response | Error)[]) => {
+    return mock.method(globalThis, 'fetch', async () => {
+      const result = results.shift();
+
+      if (result instanceof Error) {
+        throw result;
+      }
+
+      return result;
+    });
+  };
+
+  const okResponse = () => {
+    return Response.json([item()]);
+  };
+
+  afterEach(() => {
+    mock.restoreAll();
+  });
+
+  it('should fetch rates since date', async () => {
+    const fetch = mockFetch([okResponse()]);
+
+    assert.deepEqual(
+      await fetchRates('2026-11-07'),
+      new Map([['USD', [['2026-12-01', '1.08']]]]),
+    );
+
+    assert.deepEqual(
+      fetch.mock.calls.map((call) => call.arguments[0]),
+      ['https://api.frankfurter.dev/v2/rates?from=2026-11-07&base=EUR'],
+    );
+  });
+
+  it('should retry network errors, 429 and 5xx responses', async () => {
+    const fetch = mockFetch([
+      new TypeError('fetch failed'),
+      new Response('', { status: 429 }),
+      new Response('', { status: 503 }),
+      okResponse(),
+    ]);
+
+    assert.deepEqual(
+      await fetchRates('2026-11-07', { attempts: 4, delay: 0 }),
+      new Map([['USD', [['2026-12-01', '1.08']]]]),
+    );
+
+    assert.equal(fetch.mock.callCount(), 4);
+  });
+
+  it('should throw after last attempt', async () => {
+    const fetch = mockFetch([
+      new Response('', { status: 503 }),
+      new Response('', { status: 503 }),
+    ]);
+
+    await assert.rejects(
+      () => fetchRates('2026-11-07', { attempts: 2, delay: 0 }),
+      /Invalid response: 503/,
+    );
+
+    assert.equal(fetch.mock.callCount(), 2);
+  });
+
+  it('should not retry other responses and invalid rates', async () => {
+    for (const [response, error] of [
+      [
+        new Response('{"status":422,"message":"invalid date"}', {
+          status: 422,
+        }),
+        /Invalid response: 422 {"status":422,"message":"invalid date"}/,
+      ],
+      [Response.json({ rates: [] }), /Invalid rates/],
+    ] as const) {
+      const fetch = mockFetch([response]);
+
+      await assert.rejects(
+        () => fetchRates('2026-11-07', { delay: 0 }),
+        error,
+      );
+
+      assert.equal(fetch.mock.callCount(), 1);
+
+      mock.restoreAll();
     }
   });
 });

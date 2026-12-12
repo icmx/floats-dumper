@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { PIVOT_CODE, QUOTE_CODES } from './codes.ts';
 import { isValidDate, isValidRate, type Tick } from './ticks.ts';
 
@@ -7,6 +8,14 @@ type Item = {
   quote: string;
   rate: number;
 };
+
+type FetchOptions = {
+  attempts?: number;
+  delay?: number;
+  timeout?: number;
+};
+
+const RATES_URL = 'https://api.frankfurter.dev/v2/rates';
 
 /**
  * Parses Ticks by currency code from Frankfurter API v2 rates in JSON.
@@ -60,4 +69,52 @@ export const parseRates = (data: unknown): Map<string, Tick[]> => {
   }
 
   return ticksByCode;
+};
+
+/**
+ * Fetches Ticks by currency code from Frankfurter API v2 rates since a date.
+ *
+ * Without `to` date, CDN caches the response only until UTC midnight or the
+ * next data import in API.
+ *
+ * Retries network errors, timeouts, 429 and 5xx responses.
+ *
+ * @throws When response is not ok after all attempts
+ * @throws When rates are not valid, see {@link parseRates}
+ */
+export const fetchRates = async (
+  from: string,
+  { attempts = 3, delay = 30_000, timeout = 30_000 }: FetchOptions = {},
+): Promise<Map<string, Tick[]>> => {
+  const params = new URLSearchParams({ from, base: PIVOT_CODE });
+  const url = `${RATES_URL}?${params}`;
+
+  for (let attempt = 1; ; attempt += 1) {
+    // Stays 0 when there is no response at all
+    let status = 0;
+
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(timeout),
+      });
+
+      status = response.status;
+
+      if (!response.ok) {
+        throw new Error(
+          `Invalid response: ${status} ${await response.text()}`,
+        );
+      }
+
+      return parseRates(await response.json());
+    } catch (error) {
+      const isRetryable = status === 0 || status === 429 || status >= 500;
+
+      if (!isRetryable || attempt >= attempts) {
+        throw error;
+      }
+    }
+
+    await sleep(delay);
+  }
 };
