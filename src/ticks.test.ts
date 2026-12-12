@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { parseTicks } from './ticks.ts';
+import { formatTicks, parseTicks, type Tick } from './ticks.ts';
 
 describe('parseTicks', () => {
   it('should parse valid text', () => {
@@ -101,5 +101,25 @@ describe('parseTicks', () => {
         rate,
       );
     }
+  });
+});
+
+describe('formatTicks', () => {
+  it('should format ticks', () => {
+    const ticks: Tick[] = [
+      ['2026-12-01', '1.0849'],
+      ['2026-12-02', '0.000018'],
+    ];
+
+    assert.equal(
+      formatTicks(ticks),
+      '2026-12-01,1.0849\n2026-12-02,0.000018\n',
+    );
+  });
+
+  it('should restore text parsed by parseTicks', () => {
+    const text = '2026-12-01,1.10\n2026-12-05,110\n';
+
+    assert.equal(formatTicks(parseTicks(text)), text);
   });
 });

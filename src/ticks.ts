@@ -60,3 +60,12 @@ export const parseTicks = (text: string): Tick[] => {
 
   return ticks;
 };
+
+/**
+ * Formats Ticks to CSV text.
+ *
+ * Does not validate Ticks: parse the result with `parseTicks` for that.
+ */
+export const formatTicks = (ticks: Tick[]): string => {
+  return ticks.map(([date, rate]) => `${date},${rate}\n`).join('');
+};
