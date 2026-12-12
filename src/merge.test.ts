@@ -106,4 +106,65 @@ describe('mergeTicks', () => {
   it('should keep prev ticks without next ticks', () => {
     assert.deepEqual(mergeTicks(prev, []), prev);
   });
+
+  it('should merge next ticks starting on first or last prev date', () => {
+    const next: Tick[] = [
+      ['2026-12-01', '1.0801'],
+      ['2026-12-02', '1.09'],
+      ['2026-12-03', '1.10'],
+    ];
+
+    assert.deepEqual(mergeTicks(prev, next), next);
+
+    assert.deepEqual(mergeTicks(prev, [['2026-12-03', '1.1001']]), [
+      ['2026-12-01', '1.08'],
+      ['2026-12-02', '1.09'],
+      ['2026-12-03', '1.1001'],
+    ]);
+  });
+
+  it('should throw for missing prev ticks', () => {
+    assert.throws(
+      () => mergeTicks([], [['2026-12-01', '1.08']]),
+      /Missing prev ticks$/,
+    );
+  });
+
+  it('should throw for next ticks starting before prev ticks', () => {
+    const next: Tick[] = [
+      ['2026-11-30', '1.07'],
+      ['2026-12-01', '1.08'],
+      ['2026-12-02', '1.09'],
+      ['2026-12-03', '1.10'],
+    ];
+
+    assert.throws(
+      () => mergeTicks(prev, next),
+      /Missing prev ticks before "2026-12-01"/,
+    );
+  });
+
+  it('should throw for gap between prev and next ticks', () => {
+    const next: Tick[] = [
+      ['2026-12-05', '1.12'],
+      ['2026-12-06', '1.13'],
+    ];
+
+    assert.throws(
+      () => mergeTicks(prev, next),
+      /Missing ticks between "2026-12-03" and "2026-12-05"/,
+    );
+  });
+
+  it('should throw for next ticks ending before prev ticks', () => {
+    const next: Tick[] = [
+      ['2026-12-01', '1.08'],
+      ['2026-12-02', '1.09'],
+    ];
+
+    assert.throws(
+      () => mergeTicks(prev, next),
+      /Stale next ticks: "2026-12-02" < "2026-12-03"/,
+    );
+  });
 });
