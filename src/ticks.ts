@@ -11,6 +11,20 @@ const RATE_PATTERN = /^(0|[1-9]\d*)(\.\d+)?$/;
 
 const NON_ZERO_PATTERN = /[1-9]/;
 
+/**
+ * Checks Tick date text: `YYYY-MM-DD`.
+ */
+export const isValidDate = (date: string): boolean => {
+  return DATE_PATTERN.test(date);
+};
+
+/**
+ * Checks Tick rate text: plain non-negative decimal, not zero.
+ */
+export const isValidRate = (rate: string): boolean => {
+  return RATE_PATTERN.test(rate) && NON_ZERO_PATTERN.test(rate);
+};
+
 const parseTick = (line: string): Tick => {
   const [date, rate, ...rest] = line.split(',');
 
@@ -18,11 +32,11 @@ const parseTick = (line: string): Tick => {
     throw new Error(`Invalid line: "${line}"`);
   }
 
-  if (!DATE_PATTERN.test(date)) {
+  if (!isValidDate(date)) {
     throw new Error(`Invalid date: "${date}"`);
   }
 
-  if (!RATE_PATTERN.test(rate) || !NON_ZERO_PATTERN.test(rate)) {
+  if (!isValidRate(rate)) {
     throw new Error(`Invalid rate: "${rate}"`);
   }
 
