@@ -1,0 +1,27 @@
+name: Update
+
+on:
+  schedule:
+    - cron: '45 16 * * *'
+  workflow_dispatch:
+
+concurrency: update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm start
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git diff --cached --quiet && exit 0
+          git commit -m 'update data'
+          git push
