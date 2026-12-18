@@ -1,0 +1,11 @@
+{
+  "name": "floats-dumper-trigger",
+  "main": "src/main.ts",
+  "compatibility_date": "2026-12-18",
+  "triggers": {
+    "crons": ["45 16 * * *"]
+  },
+  "secrets": {
+    "required": ["GITHUB_TOKEN"]
+  }
+}
