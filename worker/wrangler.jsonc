@@ -2,6 +2,7 @@
   "name": "floats-dumper-trigger",
   "main": "src/main.ts",
   "compatibility_date": "2026-12-18",
+  "workers_dev": false,
   "triggers": {
     "crons": ["45 16 * * *"]
   },
