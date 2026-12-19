@@ -113,6 +113,11 @@ export const fetchRates = async (
       if (!isRetryable || attempt >= attempts) {
         throw error;
       }
+
+      console.warn(
+        `fetch: attempt ${attempt}/${attempts} failed, retrying in ${delay / 1000} s`,
+        error,
+      );
     }
 
     await sleep(delay);

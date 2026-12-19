@@ -193,6 +193,7 @@ describe('fetchRates', () => {
       new Response('', { status: 503 }),
       okResponse(),
     ]);
+    const warn = mock.method(console, 'warn', () => {});
 
     assert.deepEqual(
       await fetchRates('2026-11-07', { attempts: 4, delay: 0 }),
@@ -200,6 +201,7 @@ describe('fetchRates', () => {
     );
 
     assert.equal(fetch.mock.callCount(), 4);
+    assert.equal(warn.mock.callCount(), 3);
   });
 
   it('should throw after last attempt', async () => {
@@ -207,6 +209,7 @@ describe('fetchRates', () => {
       new Response('', { status: 503 }),
       new Response('', { status: 503 }),
     ]);
+    const warn = mock.method(console, 'warn', () => {});
 
     await assert.rejects(
       () => fetchRates('2026-11-07', { attempts: 2, delay: 0 }),
@@ -214,6 +217,7 @@ describe('fetchRates', () => {
     );
 
     assert.equal(fetch.mock.callCount(), 2);
+    assert.equal(warn.mock.callCount(), 1);
   });
 
   it('should not retry other responses and invalid rates', async () => {
